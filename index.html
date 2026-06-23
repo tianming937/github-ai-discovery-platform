@@ -1,0 +1,2016 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub AI 项目发现台</title>
+  <meta name="description" content="用五层方法发现 AI 工具、Agent 项目、开发者工具和早期潜力仓库。">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-2: #111820;
+      --panel-3: #0f141c;
+      --border: #30363d;
+      --border-soft: #21262d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --quiet: #6e7681;
+      --green: #3fb950;
+      --purple: #a371f7;
+      --blue: #58a6ff;
+      --amber: #d29922;
+      --orange: #f0883e;
+      --cyan: #39c5cf;
+      --red: #ff7b72;
+      --shadow: 0 22px 60px rgba(0, 0, 0, .28);
+      --radius: 8px;
+      --max: 1080px;
+      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(63, 185, 80, .10), transparent 28%),
+        radial-gradient(circle at 92% 4%, rgba(163, 113, 247, .12), transparent 30%),
+        linear-gradient(180deg, #0d1117 0%, #0b1016 45%, #0d1117 100%);
+      font-family: var(--sans);
+      line-height: 1.6;
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .wrap {
+      width: min(calc(100% - 32px), var(--max));
+      margin: 0 auto;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(48, 54, 61, .82);
+      background: rgba(13, 17, 23, .86);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav-inner {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border: 1px solid rgba(63, 185, 80, .66);
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(63, 185, 80, .26), rgba(57, 197, 207, .16));
+      box-shadow: 0 0 22px rgba(63, 185, 80, .18);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .nav-links a {
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      transition: .16s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text);
+      border-color: rgba(63, 185, 80, .28);
+      background: rgba(63, 185, 80, .08);
+    }
+
+    .hero {
+      padding: 54px 0 28px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(310px, .72fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .hero-main {
+      padding: 34px 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(34px, 5.8vw, 64px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .hero-copy {
+      max-width: 700px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .summary {
+      display: grid;
+      gap: 10px;
+      align-self: center;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(22, 27, 34, .78);
+      box-shadow: var(--shadow);
+    }
+
+    .summary-item {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      background: var(--panel-3);
+    }
+
+    .summary-item b {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .summary-item span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      color: var(--text);
+      font-weight: 720;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(63, 185, 80, .62);
+      box-shadow: 0 0 26px rgba(63, 185, 80, .12);
+    }
+
+    .button.primary {
+      border-color: rgba(63, 185, 80, .78);
+      background: linear-gradient(180deg, rgba(63, 185, 80, .30), rgba(63, 185, 80, .14));
+    }
+
+    .section {
+      padding: 34px 0;
+      scroll-margin-top: 82px;
+    }
+
+    #sources {
+      scroll-margin-top: 82px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(24px, 3.2vw, 36px);
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      max-width: 520px;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .snapshot-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      min-width: 220px;
+    }
+
+    .snapshot-refresh {
+      min-width: 132px;
+    }
+
+    .button[aria-busy="true"] {
+      opacity: .72;
+      pointer-events: none;
+    }
+
+    .refresh-status {
+      max-width: 320px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .refresh-status.success {
+      color: var(--green);
+    }
+
+    .refresh-status.error {
+      color: var(--red);
+    }
+
+    .label {
+      display: inline-flex;
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 760;
+      margin-bottom: 8px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(280px, .88fr);
+      gap: 18px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(22, 27, 34, .90);
+      box-shadow: var(--shadow);
+    }
+
+    .map-panel {
+      position: relative;
+      min-height: 326px;
+      overflow: hidden;
+      padding: 24px;
+      background:
+        linear-gradient(180deg, rgba(22, 27, 34, .94), rgba(13, 17, 23, .98)),
+        var(--panel);
+    }
+
+    .map-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(48, 54, 61, .24) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(48, 54, 61, .24) 1px, transparent 1px);
+      background-size: 46px 46px;
+      opacity: .32;
+      mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+    }
+
+    .axis {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 62px;
+      height: 4px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--amber), var(--orange), var(--purple), var(--blue), var(--cyan));
+    }
+
+    .axis::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: -5px;
+      width: 14px;
+      height: 14px;
+      border-top: 4px solid var(--cyan);
+      border-right: 4px solid var(--cyan);
+      transform: rotate(45deg);
+    }
+
+    .axis-labels {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--quiet);
+      font-size: 13px;
+    }
+
+    .certainty {
+      position: absolute;
+      left: 22px;
+      top: 28px;
+      color: var(--quiet);
+      font-size: 13px;
+      writing-mode: vertical-rl;
+      letter-spacing: .12em;
+    }
+
+    .map-node {
+      position: absolute;
+      width: 138px;
+      padding: 12px;
+      border: 1px solid rgba(230, 237, 243, .10);
+      border-radius: var(--radius);
+      background: rgba(13, 17, 23, .82);
+      transition: .16s ease;
+    }
+
+    .map-node:hover {
+      transform: translateY(-3px);
+      border-color: var(--node-color);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--node-color) 30%, transparent);
+    }
+
+    .map-node::before {
+      content: "";
+      position: absolute;
+      left: 14px;
+      top: -20px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--node-color);
+      box-shadow: 0 0 18px var(--node-color);
+    }
+
+    .map-node b {
+      display: block;
+      color: var(--node-color);
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .map-node span {
+      display: block;
+      color: var(--text);
+      font-weight: 760;
+      line-height: 1.35;
+    }
+
+    .node-1 { --node-color: var(--amber); left: 9%; bottom: 88px; }
+    .node-2 { --node-color: var(--orange); left: 28%; bottom: 122px; }
+    .node-3 { --node-color: var(--purple); left: 47%; bottom: 154px; }
+    .node-4 { --node-color: var(--blue); left: 64%; bottom: 186px; }
+    .node-5 { --node-color: var(--cyan); left: 78%; bottom: 218px; }
+
+    .order-panel {
+      padding: 20px;
+    }
+
+    .order-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .order-list li {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      background: var(--panel-3);
+    }
+
+    .order-list em {
+      font-style: normal;
+      color: var(--green);
+      font-family: var(--mono);
+      font-weight: 800;
+    }
+
+    .order-list b {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .order-list span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .tool-panel {
+      padding: 22px;
+      border-color: rgba(163, 113, 247, .56);
+      background:
+        linear-gradient(180deg, rgba(163, 113, 247, .08), transparent 36%),
+        rgba(22, 27, 34, .94);
+    }
+
+    .tool-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .tool-top h2 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+    }
+
+    .tool-top p {
+      max-width: 640px;
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      min-height: 34px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 13px;
+      transition: .16s ease;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: rgba(163, 113, 247, .76);
+      box-shadow: 0 0 20px rgba(163, 113, 247, .12);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field.keyword { grid-column: span 5; }
+    .field.topic { grid-column: span 4; }
+    .field.language { grid-column: span 3; }
+    .field.stars { grid-column: span 4; }
+    .field.created { grid-column: span 4; }
+    .field.pushed { grid-column: span 4; }
+    .field.sort { grid-column: span 4; }
+
+    label,
+    .field-label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 720;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      outline: none;
+      background: #0b1017;
+      color: var(--text);
+      font-family: var(--mono);
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    select:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(163, 113, 247, .16);
+    }
+
+    input:disabled {
+      opacity: .46;
+      cursor: not-allowed;
+    }
+
+    .range-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 42px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #0b1017;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+    }
+
+    .range-value {
+      min-width: 72px;
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toggle-line input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--purple);
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, .44fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .preview {
+      min-height: 96px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #0b1017;
+    }
+
+    .preview-title {
+      margin-bottom: 8px;
+      color: var(--quiet);
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .query {
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.75;
+      overflow-wrap: anywhere;
+      transition: .18s ease;
+    }
+
+    .query.flash {
+      filter: brightness(1.25);
+      text-shadow: 0 0 16px rgba(57, 197, 207, .32);
+    }
+
+    .query .key { color: var(--purple); }
+    .query .value { color: var(--green); }
+    .query .word { color: var(--amber); }
+
+    .action-box {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .action-box .button {
+      width: 100%;
+    }
+
+    .url-mini {
+      padding: 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      background: rgba(13, 17, 23, .72);
+      color: var(--quiet);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .github-notice {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid rgba(210, 153, 34, .45);
+      border-radius: var(--radius);
+      background: rgba(210, 153, 34, .10);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .github-notice[hidden] {
+      display: none;
+    }
+
+    .github-notice b {
+      color: var(--text);
+    }
+
+    .github-notice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .github-notice-actions .button {
+      min-height: 34px;
+      width: auto;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .layers-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .layer-card {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) minmax(250px, .42fr);
+      gap: 18px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(90deg, color-mix(in srgb, var(--layer-color) 10%, transparent), transparent 46%),
+        var(--panel);
+      box-shadow: var(--shadow);
+      scroll-margin-top: 82px;
+    }
+
+    .layer-num {
+      color: var(--layer-color);
+      font-family: var(--mono);
+      font-size: 36px;
+      font-weight: 820;
+      line-height: 1;
+    }
+
+    .layer-main h3 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .service {
+      display: inline-flex;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      vertical-align: middle;
+    }
+
+    .layer-main p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .layer-side {
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .top-repo {
+      position: relative;
+      display: grid;
+      gap: 8px;
+      min-height: 142px;
+      padding: 14px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--layer-color) 28%, var(--border));
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, color-mix(in srgb, var(--layer-color) 10%, transparent), transparent 48%),
+        rgba(13, 17, 23, .76);
+      transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+    }
+
+    .top-repo:hover {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--layer-color) 68%, var(--border));
+      box-shadow: 0 0 22px color-mix(in srgb, var(--layer-color) 16%, transparent);
+    }
+
+    .top-repo:focus-visible {
+      outline: 2px solid var(--layer-color);
+      outline-offset: 3px;
+    }
+
+    .top-repo-head,
+    .top-repo-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .top-repo-rank {
+      color: var(--layer-color);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .top-repo-date,
+    .top-repo-source {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .top-repo-name {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .top-repo-desc {
+      display: -webkit-box;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .top-repo-arrow {
+      color: var(--layer-color);
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 7px 10px;
+      border: 1px solid color-mix(in srgb, var(--layer-color) 38%, var(--border));
+      border-radius: var(--radius);
+      background: rgba(13, 17, 23, .72);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      transition: .16s ease;
+    }
+
+    .pill:hover {
+      transform: translateY(-1px);
+      border-color: var(--layer-color);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--layer-color) 24%, transparent);
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      position: relative;
+    }
+
+    .time-card {
+      position: relative;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .time-card b {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .time-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .time-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footer {
+      margin-top: 30px;
+      padding: 34px 0 44px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, .6fr);
+      gap: 24px;
+    }
+
+    .footer h2 {
+      margin: 0 0 12px;
+      color: var(--text);
+      font-size: 20px;
+    }
+
+    .footer p {
+      max-width: 660px;
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .model-settings {
+      display: grid;
+      gap: 12px;
+    }
+
+    .model-settings-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .model-setting {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      padding: 9px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      background: var(--panel-3);
+    }
+
+    .model-setting span {
+      color: var(--quiet);
+      font-size: 12px;
+    }
+
+    .model-setting code {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .model-status {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .model-status b {
+      color: var(--amber);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 80;
+      padding: 11px 18px;
+      border: 1px solid rgba(63, 185, 80, .48);
+      border-radius: var(--radius);
+      background: #132017;
+      color: var(--text);
+      font-weight: 720;
+      transform: translate(-50%, 18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .18s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity .48s ease, transform .48s ease;
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal,
+      .button,
+      .chip,
+      .pill,
+      .map-node,
+      .toast,
+      .query {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .overview-grid,
+      .preview-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .summary-item {
+        grid-template-columns: 1fr;
+      }
+
+      .layer-card {
+        grid-template-columns: 64px 1fr;
+      }
+
+      .layer-side {
+        grid-column: 2;
+      }
+
+      .timeline {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 36px;
+      }
+
+      .hero-main {
+        padding: 18px 0;
+      }
+
+      .hero-actions,
+      .action-box {
+        align-items: stretch;
+      }
+
+      .button {
+        width: 100%;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        display: block;
+      }
+
+      .snapshot-actions {
+        align-items: stretch;
+        margin-top: 14px;
+      }
+
+      .refresh-status {
+        max-width: none;
+        text-align: left;
+      }
+
+      .map-panel {
+        min-height: auto;
+      }
+
+      .map-grid,
+      .axis,
+      .axis-labels,
+      .certainty {
+        display: none;
+      }
+
+      .map-node {
+        display: block;
+        position: relative;
+        left: auto;
+        bottom: auto;
+        width: 100%;
+        margin-bottom: 10px;
+        padding-left: 42px;
+      }
+
+      .map-node::before {
+        left: 16px;
+        top: 17px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .field.keyword,
+      .field.topic,
+      .field.language,
+      .field.stars,
+      .field.created,
+      .field.pushed,
+      .field.sort {
+        grid-column: auto;
+      }
+
+      .tool-panel {
+        padding: 16px;
+      }
+
+      .tool-top {
+        display: block;
+      }
+
+      .layer-card {
+        grid-template-columns: 1fr;
+      }
+
+      .layer-side {
+        grid-column: auto;
+      }
+
+      .layer-num {
+        font-size: 30px;
+      }
+
+      .service {
+        display: table;
+        margin: 7px 0 0;
+      }
+
+      .timeline {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="回到顶部">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>GitHub AI 项目发现台</span>
+      </a>
+      <div class="nav-links" aria-label="页面导航">
+        <a href="#overview">总览</a>
+        <a href="#search-tool">查询器</a>
+        <a href="#layers">五层方法</a>
+        <a href="#workflow">使用节奏</a>
+        <a href="#sources">入口汇总</a>
+      </div>
+    </div>
+  </nav>
+
+  <header id="top" class="hero wrap">
+    <div class="hero-grid">
+      <div class="hero-main reveal">
+        <p class="eyebrow">AI 工具 / Agent 项目 / 开发者工具 / 早期仓库</p>
+        <h1>发现 AI 仓库，先分层，再筛选</h1>
+        <p class="hero-copy">从短期热度开始，用自定义条件过滤，再用增长榜、长期榜和主题页校准。重点不是多看榜单，而是把不同信号放到正确位置。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#search-tool">生成搜索链接</a>
+          <a class="button" href="#overview">查看五层总览</a>
+        </div>
+      </div>
+      <aside class="summary reveal" aria-label="页面重点">
+        <div class="summary-item">
+          <b>日常扫新</b>
+          <span>先看每日热榜，快速发现新项目。</span>
+        </div>
+        <div class="summary-item">
+          <b>写作选题</b>
+          <span>用查询器按时间、语言、主题过滤。</span>
+        </div>
+        <div class="summary-item">
+          <b>系统研究</b>
+          <span>用长期榜和主题页补全生态地图。</span>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview" class="section wrap">
+      <div class="section-head reveal">
+        <div>
+          <span class="label">总览</span>
+          <h2>五层坐标：从热度到确定性</h2>
+        </div>
+        <p>横轴是时间，从瞬时热度走向长期存量；纵轴是确定性，越往后越适合做判断和研究。</p>
+      </div>
+
+      <div class="overview-grid">
+        <div class="panel map-panel reveal" aria-label="五层坐标图">
+          <div class="map-grid" aria-hidden="true"></div>
+          <div class="certainty">确定性 ↑</div>
+          <div class="axis" aria-hidden="true"></div>
+          <div class="axis-labels">
+            <span>瞬时热度</span>
+            <span>长期存量</span>
+          </div>
+          <a class="map-node node-1" href="#layer-1">
+            <b>01</b>
+            <span>官方热榜</span>
+          </a>
+          <a class="map-node node-2" href="#layer-2">
+            <b>02</b>
+            <span>条件搜索</span>
+          </a>
+          <a class="map-node node-3" href="#layer-3">
+            <b>03</b>
+            <span>增长榜</span>
+          </a>
+          <a class="map-node node-4" href="#layer-4">
+            <b>04</b>
+            <span>长期榜</span>
+          </a>
+          <a class="map-node node-5" href="#layer-5">
+            <b>05</b>
+            <span>主题页</span>
+          </a>
+        </div>
+
+        <aside class="panel order-panel reveal">
+          <span class="label">判断顺序</span>
+          <ol class="order-list">
+            <li><em>01</em><span><b>先看是否冒头</b>每日、每周热榜负责发现新信号。</span></li>
+            <li><em>02</em><span><b>再按条件过滤</b>时间、语言、星标、主题决定是否值得打开。</span></li>
+            <li><em>03</em><span><b>确认增长速度</b>近期增长快，才值得进入候选池。</span></li>
+            <li><em>04</em><span><b>放进长期坐标</b>和头部项目对照，判断生态位。</span></li>
+            <li><em>05</em><span><b>补全领域地图</b>从主题页找上下游和替代方案。</span></li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section id="search-tool" class="section wrap">
+      <div class="panel tool-panel reveal">
+        <div class="tool-top">
+          <div>
+            <span class="label">核心工具</span>
+            <h2>实时查询生成器</h2>
+            <p>输入条件后自动生成 GitHub 仓库搜索链接。适合写作前、做竞品研究前、每周整理候选项目时使用。</p>
+          </div>
+        </div>
+
+        <div class="presets" id="presets" aria-label="查询预设">
+          <button class="chip" type="button" data-preset="ai">近 7 天 AI 工具</button>
+          <button class="chip" type="button" data-preset="agent">活跃 Agent 项目</button>
+          <button class="chip" type="button" data-preset="rag">RAG 工作流工具</button>
+          <button class="chip" type="button" data-preset="clear">清空</button>
+        </div>
+
+        <div class="controls">
+          <div class="field keyword">
+            <label for="keyword">关键词</label>
+            <input id="keyword" type="text" value="ai" placeholder="例如：agent、rag、workflow" autocomplete="off">
+          </div>
+          <div class="field topic">
+            <label for="topic">主题标签</label>
+            <input id="topic" type="text" value="" placeholder="例如：ai-agent、llm、rag" autocomplete="off">
+          </div>
+          <div class="field language">
+            <label for="language">语言</label>
+            <select id="language">
+              <option value="">不限</option>
+              <option value="Python" selected>Python</option>
+              <option value="TypeScript">TypeScript</option>
+              <option value="JavaScript">JavaScript</option>
+              <option value="Go">Go</option>
+              <option value="Rust">Rust</option>
+              <option value="Java">Java</option>
+              <option value="C++">C++</option>
+            </select>
+          </div>
+          <div class="field stars">
+            <div class="field-label">最低星标</div>
+            <div class="range-line">
+              <input id="stars" type="range" min="0" max="5000" step="50" value="100" aria-label="最低星标">
+              <span id="starsValue" class="range-value">&gt;100</span>
+            </div>
+          </div>
+          <div class="field created">
+            <div class="toggle-line">
+              <label for="created">创建时间</label>
+              <input id="useCreated" type="checkbox" checked aria-label="启用创建时间">
+            </div>
+            <input id="created" type="date">
+          </div>
+          <div class="field pushed">
+            <div class="toggle-line">
+              <label for="pushed">更新时间</label>
+              <input id="usePushed" type="checkbox" aria-label="启用更新时间">
+            </div>
+            <input id="pushed" type="date" disabled>
+          </div>
+          <div class="field sort">
+            <label for="sort">排序</label>
+            <select id="sort">
+              <option value="">最佳匹配</option>
+              <option value="stars" selected>星标最多</option>
+              <option value="updated">最近更新</option>
+              <option value="forks">复刻最多</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="preview-grid">
+          <div class="preview">
+            <div class="preview-title">查询语句</div>
+            <div id="queryPreview" class="query" aria-live="polite"></div>
+          </div>
+          <div class="action-box">
+            <a id="openGithub" class="button primary" href="https://github.com/search?q=ai&type=repositories" target="_blank" rel="noopener">打开 GitHub</a>
+            <button id="copyUrl" class="button" type="button">复制链接</button>
+            <div id="githubNotice" class="github-notice" hidden>
+              <div><b>GitHub 搜索有限流。</b>如果打开后看到 Too many requests，说明当前浏览器或网络被 GitHub 临时限制。下方保留了搜索链接，建议复制到已登录 GitHub 的常用浏览器，或几分钟后再试。</div>
+              <div class="github-notice-actions">
+                <a id="confirmOpenGithub" class="button primary" href="https://github.com/search?q=ai&type=repositories" target="_blank" rel="noopener">仍然打开</a>
+                <button id="hideGithubNotice" class="button" type="button">我知道了</button>
+              </div>
+            </div>
+            <div id="urlPreview" class="url-mini"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="layers" class="section wrap">
+      <div class="section-head reveal">
+        <div>
+          <span class="label">五层方法</span>
+          <h2>每一层解决一个判断问题</h2>
+        </div>
+        <div class="snapshot-actions">
+          <button id="refreshTopRepos" class="button primary snapshot-refresh" type="button">刷新 Top 1</button>
+          <span id="refreshStatus" class="refresh-status" role="status" aria-live="polite">按北京时间当天刷新</span>
+        </div>
+      </div>
+
+      <!-- TOP_REPOS_START -->
+      <div class="layers-grid">
+        <article id="layer-1" class="layer-card reveal" style="--layer-color: var(--amber);">
+          <div class="layer-num">01</div>
+          <div class="layer-main">
+            <h3>官方热榜 <span class="service">GitHub Trending</span></h3>
+            <p>看短期关注度。每日榜扫新，每周榜做选题，每月榜看方向是否升温。</p>
+            <div class="link-row">
+              <a class="pill" href="https://github.com/trending?since=daily" target="_blank" rel="noopener">每日榜</a>
+              <a class="pill" href="https://github.com/trending?since=weekly" target="_blank" rel="noopener">每周榜</a>
+              <a class="pill" href="https://github.com/trending?since=monthly" target="_blank" rel="noopener">每月榜</a>
+              <a class="pill" href="https://github.com/trending/python?since=weekly" target="_blank" rel="noopener">Python 周榜</a>
+              <a class="pill" href="https://github.com/trending/typescript?since=weekly" target="_blank" rel="noopener">TypeScript 周榜</a>
+              <a class="pill" href="https://github.com/trending/go?since=weekly" target="_blank" rel="noopener">Go 周榜</a>
+              <a class="pill" href="https://github.com/trending/rust?since=weekly" target="_blank" rel="noopener">Rust 周榜</a>
+            </div>
+          </div>
+          <aside class="layer-side">
+            <a class="top-repo" data-layer-id="1" href="https://github.com/calesthio/OpenMontage" target="_blank" rel="noopener" aria-label="查看GitHub 每日总榜第一名 calesthio/OpenMontage">
+              <span class="top-repo-head">
+                <span class="top-repo-rank">本层第一名</span>
+                <span class="top-repo-date">2026-06-23</span>
+              </span>
+              <strong class="top-repo-name">calesthio/OpenMontage</strong>
+              <span class="top-repo-desc">World&#39;s first open-source, agentic video production system. 12 pipelines, 52 tools, 500+ agent skills. Turn your AI coding assistant into a full video production studio.</span>
+              <span class="top-repo-meta">
+                <span class="top-repo-source">GitHub 每日总榜</span>
+                <span class="top-repo-arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+          </aside>
+        </article>
+
+        <article id="layer-2" class="layer-card reveal" style="--layer-color: var(--orange);">
+          <div class="layer-num">02</div>
+          <div class="layer-main">
+            <h3>条件搜索 <span class="service">GitHub Search</span></h3>
+            <p>自己拼筛选条件：创建时间、更新时间、星标、语言和主题。适合找早期项目和写作素材。</p>
+            <div class="link-row">
+              <a class="pill" href="#search-tool">使用查询器</a>
+              <a class="pill" href="https://github.com/search?type=repositories" target="_blank" rel="noopener">打开搜索页</a>
+            </div>
+          </div>
+          <aside class="layer-side">
+            <a class="top-repo" data-layer-id="2" href="https://github.com/sums001/Windows-Copilot-API" target="_blank" rel="noopener" aria-label="查看近 7 天 · Python · &gt;100 星第一名 sums001/Windows-Copilot-API">
+              <span class="top-repo-head">
+                <span class="top-repo-rank">本层第一名</span>
+                <span class="top-repo-date">2026-06-23</span>
+              </span>
+              <strong class="top-repo-name">sums001/Windows-Copilot-API</strong>
+              <span class="top-repo-desc">Reverse engineered Windows Copilot into an OpenAI-compatible API. Access GPT-4 and GPT-5 models through a simple REST interface without API keys or billing.</span>
+              <span class="top-repo-meta">
+                <span class="top-repo-source">近 7 天 · Python · &gt;100 星</span>
+                <span class="top-repo-arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+          </aside>
+        </article>
+
+        <article id="layer-3" class="layer-card reveal" style="--layer-color: var(--purple);">
+          <div class="layer-num">03</div>
+          <div class="layer-main">
+            <h3>增长榜 <span class="service">OSS Insight Trending</span></h3>
+            <p>看近期增长速度。一个项目同时出现在每周热榜和增长榜，优先级更高。</p>
+            <div class="link-row">
+              <a class="pill" href="https://ossinsight.io/trending" target="_blank" rel="noopener">打开增长榜</a>
+            </div>
+          </div>
+          <aside class="layer-side">
+            <a class="top-repo" data-layer-id="3" href="https://github.com/DietrichGebert/ponytail" target="_blank" rel="noopener" aria-label="查看OSS Insight 增长榜第一名 DietrichGebert/ponytail">
+              <span class="top-repo-head">
+                <span class="top-repo-rank">本层第一名</span>
+                <span class="top-repo-date">2026-06-23</span>
+              </span>
+              <strong class="top-repo-name">DietrichGebert/ponytail</strong>
+              <span class="top-repo-desc">Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.</span>
+              <span class="top-repo-meta">
+                <span class="top-repo-source">OSS Insight 增长榜</span>
+                <span class="top-repo-arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+          </aside>
+        </article>
+
+        <article id="layer-4" class="layer-card reveal" style="--layer-color: var(--blue);">
+          <div class="layer-num">04</div>
+          <div class="layer-main">
+            <h3>长期榜 <span class="service">Gitstar Ranking</span></h3>
+            <p>建立参照系。看头部项目是什么，新项目是在替代谁、补谁的短板、切入哪个位置。</p>
+            <div class="link-row">
+              <a class="pill" href="https://gitstar-ranking.com" target="_blank" rel="noopener">打开长期榜</a>
+            </div>
+          </div>
+          <aside class="layer-side">
+            <a class="top-repo" data-layer-id="4" href="https://github.com/sindresorhus/awesome" target="_blank" rel="noopener" aria-label="查看Gitstar 仓库总榜第一名 sindresorhus/awesome">
+              <span class="top-repo-head">
+                <span class="top-repo-rank">本层第一名</span>
+                <span class="top-repo-date">2026-06-23</span>
+              </span>
+              <strong class="top-repo-name">sindresorhus/awesome</strong>
+              <span class="top-repo-desc">😎 Awesome lists about all kinds of interesting topics</span>
+              <span class="top-repo-meta">
+                <span class="top-repo-source">Gitstar 仓库总榜</span>
+                <span class="top-repo-arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+          </aside>
+        </article>
+
+        <article id="layer-5" class="layer-card reveal" style="--layer-color: var(--cyan);">
+          <div class="layer-num">05</div>
+          <div class="layer-main">
+            <h3>主题页 <span class="service">GitHub Topics</span></h3>
+            <p>按领域慢慢逛。用来补全生态地图，找同类项目、上下游工具和替代方案。</p>
+            <div class="link-row">
+              <a class="pill" href="https://github.com/topics/artificial-intelligence" target="_blank" rel="noopener">人工智能</a>
+              <a class="pill" href="https://github.com/topics/llm" target="_blank" rel="noopener">大语言模型</a>
+              <a class="pill" href="https://github.com/topics/ai-agent" target="_blank" rel="noopener">智能体</a>
+              <a class="pill" href="https://github.com/topics/rag" target="_blank" rel="noopener">检索增强</a>
+              <a class="pill" href="https://github.com/topics/workflow" target="_blank" rel="noopener">工作流</a>
+            </div>
+          </div>
+          <aside class="layer-side">
+            <a class="top-repo" data-layer-id="5" href="https://github.com/Significant-Gravitas/AutoGPT" target="_blank" rel="noopener" aria-label="查看人工智能主题页第一名 Significant-Gravitas/AutoGPT">
+              <span class="top-repo-head">
+                <span class="top-repo-rank">本层第一名</span>
+                <span class="top-repo-date">2026-06-23</span>
+              </span>
+              <strong class="top-repo-name">Significant-Gravitas/AutoGPT</strong>
+              <span class="top-repo-desc">面向所有人的开源自主智能体平台，提供构建和使用 AI Agent 的工具。</span>
+              <span class="top-repo-meta">
+                <span class="top-repo-source">人工智能主题页</span>
+                <span class="top-repo-arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+          </aside>
+        </article>
+      </div>
+      <!-- TOP_REPOS_END -->
+    </section>
+
+    <section id="workflow" class="section wrap">
+      <div class="section-head reveal">
+        <div>
+          <span class="label">使用节奏</span>
+          <h2>按场景使用，不要每天全看</h2>
+        </div>
+        <p>把五层拆到不同频率里，信息量会更可控。</p>
+      </div>
+
+      <div class="timeline">
+        <article class="time-card reveal">
+          <b>每天</b>
+          <h3>扫新</h3>
+          <p>看每日热榜，记录突然冒头的 AI 工具和开发者工具。</p>
+        </article>
+        <article class="time-card reveal">
+          <b>每周</b>
+          <h3>整理候选</h3>
+          <p>每周热榜加增长榜，筛出值得深入看的项目。</p>
+        </article>
+        <article class="time-card reveal">
+          <b>写作前</b>
+          <h3>条件过滤</h3>
+          <p>用查询器限定时间、语言、主题和星标，找到贴合选题的仓库。</p>
+        </article>
+        <article class="time-card reveal">
+          <b>研究时</b>
+          <h3>补地图</h3>
+          <p>用长期榜和主题页补全生态，确认项目的位置和替代方案。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer id="sources" class="footer wrap">
+    <div class="footer-grid">
+      <!-- MODEL_SETTINGS_START -->
+      <section class="model-settings" aria-labelledby="modelSettingsTitle">
+        <h2 id="modelSettingsTitle">模型设置</h2>
+        <div class="model-settings-grid">
+          <div class="model-setting">
+            <span>URL</span>
+            <code>https://api.deepseek.com</code>
+          </div>
+          <div class="model-setting">
+            <span>模型</span>
+            <code>deepseek-v4-flash</code>
+          </div>
+          <div class="model-setting">
+            <span>Key</span>
+            <code>由 GitHub Secret 管理</code>
+          </div>
+        </div>
+        <p class="model-status"><b>未配置</b> · 每天北京时间 08:20 更新；未配置或调用失败时保留项目原语言简介。</p>
+      </section>
+<!-- MODEL_SETTINGS_END -->
+      <div>
+        <h2>入口汇总</h2>
+        <div class="footer-links">
+          <a class="button" href="https://github.com/trending" target="_blank" rel="noopener">官方热榜</a>
+          <a class="button" href="https://github.com/search?type=repositories" target="_blank" rel="noopener">条件搜索</a>
+          <a class="button" href="https://ossinsight.io/trending" target="_blank" rel="noopener">增长榜</a>
+          <a class="button" href="https://gitstar-ranking.com" target="_blank" rel="noopener">长期榜</a>
+          <a class="button" href="https://github.com/topics" target="_blank" rel="noopener">主题页</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">已复制链接</div>
+
+  <script>
+    (() => {
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+      const elements = {
+        keyword: $("#keyword"),
+        topic: $("#topic"),
+        language: $("#language"),
+        stars: $("#stars"),
+        starsValue: $("#starsValue"),
+        useCreated: $("#useCreated"),
+        created: $("#created"),
+        usePushed: $("#usePushed"),
+        pushed: $("#pushed"),
+        sort: $("#sort"),
+        queryPreview: $("#queryPreview"),
+        urlPreview: $("#urlPreview"),
+        openGithub: $("#openGithub"),
+        confirmOpenGithub: $("#confirmOpenGithub"),
+        githubNotice: $("#githubNotice"),
+        hideGithubNotice: $("#hideGithubNotice"),
+        copyUrl: $("#copyUrl"),
+        presets: $("#presets"),
+        refreshTopRepos: $("#refreshTopRepos"),
+        refreshStatus: $("#refreshStatus"),
+        toast: $("#toast")
+      };
+
+      let currentUrl = "";
+      let flashTimer = 0;
+      let toastTimer = 0;
+
+      const pad = (value) => String(value).padStart(2, "0");
+
+      const formatDate = (date) => {
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+      };
+
+      const daysAgo = (days) => {
+        const date = new Date();
+        date.setDate(date.getDate() - days);
+        return formatDate(date);
+      };
+
+      const escapeHtml = (value) => value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+      const normalizeTopic = (topic) => topic
+        .trim()
+        .toLowerCase()
+        .replaceAll("_", "-")
+        .replace(/[^a-z0-9-]/g, "");
+
+      const readTopics = () => elements.topic.value
+        .split(/[\s,，/·]+/)
+        .map(normalizeTopic)
+        .filter(Boolean);
+
+      const buildQuery = () => {
+        const parts = [];
+        const keyword = elements.keyword.value.trim();
+        const stars = Number(elements.stars.value);
+
+        if (keyword) parts.push(keyword);
+        readTopics().forEach((topic) => parts.push(`topic:${topic}`));
+        if (elements.language.value) parts.push(`language:${elements.language.value}`);
+        if (stars > 0) parts.push(`stars:>${stars}`);
+        if (elements.useCreated.checked && elements.created.value) parts.push(`created:>${elements.created.value}`);
+        if (elements.usePushed.checked && elements.pushed.value) parts.push(`pushed:>${elements.pushed.value}`);
+
+        return parts.join(" ").replace(/\s+/g, " ").trim();
+      };
+
+      const buildUrl = (query) => {
+        const url = new URL("https://github.com/search");
+        url.searchParams.set("q", query || "ai");
+        url.searchParams.set("type", "repositories");
+
+        if (elements.sort.value) {
+          url.searchParams.set("s", elements.sort.value);
+          url.searchParams.set("o", "desc");
+        }
+
+        return url.toString();
+      };
+
+      const renderQuery = (query) => {
+        if (!query) return '<span class="word">输入条件后生成查询</span>';
+
+        return query
+          .split(/(\s+)/)
+          .map((token) => {
+            if (/^\s+$/.test(token)) return token;
+
+            const safe = escapeHtml(token);
+            if (/^(topic|language|created|pushed|stars):/.test(token)) {
+              const index = safe.indexOf(":");
+              return `<span class="key">${safe.slice(0, index + 1)}</span><span class="value">${safe.slice(index + 1)}</span>`;
+            }
+
+            return `<span class="word">${safe}</span>`;
+          })
+          .join("");
+      };
+
+      const flashQuery = () => {
+        elements.queryPreview.classList.remove("flash");
+        window.requestAnimationFrame(() => {
+          elements.queryPreview.classList.add("flash");
+          window.clearTimeout(flashTimer);
+          flashTimer = window.setTimeout(() => elements.queryPreview.classList.remove("flash"), 220);
+        });
+      };
+
+      const updateQuery = () => {
+        elements.created.disabled = !elements.useCreated.checked;
+        elements.pushed.disabled = !elements.usePushed.checked;
+
+        if (elements.useCreated.checked && !elements.created.value) elements.created.value = daysAgo(7);
+        if (elements.usePushed.checked && !elements.pushed.value) elements.pushed.value = daysAgo(14);
+
+        const stars = Number(elements.stars.value);
+        elements.starsValue.textContent = stars > 0 ? `>${stars}` : "不限";
+
+        const query = buildQuery();
+        currentUrl = buildUrl(query);
+        elements.queryPreview.innerHTML = renderQuery(query);
+        elements.urlPreview.textContent = currentUrl;
+        elements.openGithub.href = currentUrl;
+        elements.confirmOpenGithub.href = currentUrl;
+        flashQuery();
+      };
+
+      const applyPreset = (name) => {
+        const presets = {
+          ai: {
+            keyword: "ai",
+            topic: "",
+            language: "Python",
+            stars: "100",
+            useCreated: true,
+            created: daysAgo(7),
+            usePushed: false,
+            pushed: daysAgo(14),
+            sort: "stars"
+          },
+          agent: {
+            keyword: "agent",
+            topic: "ai-agent",
+            language: "TypeScript",
+            stars: "100",
+            useCreated: true,
+            created: daysAgo(90),
+            usePushed: true,
+            pushed: daysAgo(14),
+            sort: "updated"
+          },
+          rag: {
+            keyword: "rag OR workflow OR llm",
+            topic: "rag workflow llm",
+            language: "Python",
+            stars: "100",
+            useCreated: true,
+            created: daysAgo(180),
+            usePushed: true,
+            pushed: daysAgo(30),
+            sort: "stars"
+          },
+          clear: {
+            keyword: "",
+            topic: "",
+            language: "",
+            stars: "0",
+            useCreated: false,
+            created: "",
+            usePushed: false,
+            pushed: "",
+            sort: ""
+          }
+        };
+
+        const preset = presets[name];
+        if (!preset) return;
+
+        elements.keyword.value = preset.keyword;
+        elements.topic.value = preset.topic;
+        elements.language.value = preset.language;
+        elements.stars.value = preset.stars;
+        elements.useCreated.checked = preset.useCreated;
+        elements.created.value = preset.created;
+        elements.usePushed.checked = preset.usePushed;
+        elements.pushed.value = preset.pushed;
+        elements.sort.value = preset.sort;
+        updateQuery();
+      };
+
+      const showToast = (message = "已复制链接") => {
+        elements.toast.textContent = message;
+        elements.toast.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => elements.toast.classList.remove("show"), 1500);
+      };
+
+      const copyWithTextarea = (text) => {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.top = "-1000px";
+        textarea.style.left = "-1000px";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const copied = document.execCommand("copy");
+        textarea.remove();
+        if (!copied) throw new Error("copy failed");
+      };
+
+      const copyCurrentUrl = async (message = "已复制链接") => {
+        let copied = false;
+
+        try {
+          copyWithTextarea(currentUrl);
+          copied = true;
+        } catch {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+              await navigator.clipboard.writeText(currentUrl);
+              copied = true;
+            } catch {
+              copied = false;
+            }
+          }
+        }
+
+        if (!copied) {
+          showToast("复制失败，请手动复制");
+          return false;
+        }
+
+        elements.copyUrl.classList.add("primary");
+        showToast(message);
+        window.setTimeout(() => elements.copyUrl.classList.remove("primary"), 900);
+        return true;
+      };
+
+      const explainBeforeOpeningGithub = async (event) => {
+        event.preventDefault();
+        await copyCurrentUrl("已复制链接，可在已登录浏览器打开");
+        elements.githubNotice.hidden = false;
+      };
+
+      const setupQueryTool = () => {
+        elements.created.value = daysAgo(7);
+        elements.pushed.value = daysAgo(14);
+
+        [
+          elements.keyword,
+          elements.topic,
+          elements.language,
+          elements.stars,
+          elements.useCreated,
+          elements.created,
+          elements.usePushed,
+          elements.pushed,
+          elements.sort
+        ].forEach((control) => {
+          control.addEventListener("input", updateQuery);
+          control.addEventListener("change", updateQuery);
+        });
+
+        elements.presets.addEventListener("click", (event) => {
+          const chip = event.target.closest("[data-preset]");
+          if (chip) applyPreset(chip.dataset.preset);
+        });
+
+        elements.openGithub.addEventListener("click", explainBeforeOpeningGithub);
+        elements.copyUrl.addEventListener("click", () => copyCurrentUrl());
+        elements.hideGithubNotice.addEventListener("click", () => {
+          elements.githubNotice.hidden = true;
+        });
+        updateQuery();
+      };
+
+      const setRefreshStatus = (message, type = "") => {
+        if (!elements.refreshStatus) return;
+        elements.refreshStatus.textContent = message;
+        elements.refreshStatus.classList.toggle("success", type === "success");
+        elements.refreshStatus.classList.toggle("error", type === "error");
+      };
+
+      const runSnapshotRefresh = async () => {
+        if (!elements.refreshTopRepos) return;
+
+        elements.refreshTopRepos.disabled = true;
+        elements.refreshTopRepos.setAttribute("aria-busy", "true");
+        elements.refreshTopRepos.textContent = "刷新中";
+        setRefreshStatus("正在抓取五层 Top 1...", "");
+
+        try {
+          const response = await fetch("/api/refresh-top-repos", {
+            method: "POST",
+            headers: { Accept: "application/json" }
+          });
+          const contentType = response.headers.get("content-type") || "";
+          const payload = contentType.includes("application/json")
+            ? await response.json()
+            : { message: await response.text() };
+
+          if (!response.ok || !payload.ok) {
+            throw new Error(payload.message || `刷新失败：HTTP ${response.status}`);
+          }
+
+          setRefreshStatus(`已刷新至 ${payload.snapshotDate}，正在重载页面`, "success");
+          showToast("刷新成功");
+          window.setTimeout(() => window.location.reload(), 700);
+        } catch (error) {
+          const message = error?.message || "刷新失败";
+          const unsupported = /404|405|Failed to fetch|Not Found|Method Not Allowed/i.test(message);
+          const timedOut = /timeout|aborted/i.test(message);
+          setRefreshStatus(
+            unsupported
+              ? "当前服务不支持本地刷新，请用 scripts/dev-server.mjs 启动"
+              : timedOut
+                ? "刷新超时，上游榜单响应较慢，请稍后再试"
+                : `刷新失败：${message}；旧快照已保留`,
+            "error"
+          );
+          showToast("刷新失败");
+          elements.refreshTopRepos.disabled = false;
+          elements.refreshTopRepos.removeAttribute("aria-busy");
+          elements.refreshTopRepos.textContent = "刷新 Top 1";
+        }
+      };
+
+      const setupSnapshotRefresh = () => {
+        elements.refreshTopRepos?.addEventListener("click", runSnapshotRefresh);
+      };
+
+      let pendingNavigationId = "";
+      let navigationToken = 0;
+
+      const setupObservers = () => {
+        const revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: .12 });
+
+        $$(".reveal").forEach((element) => revealObserver.observe(element));
+
+        const sections = ["overview", "search-tool", "layers", "workflow", "sources"]
+          .map((id) => document.getElementById(id))
+          .filter(Boolean);
+
+        const updateScrollSpy = () => {
+          if (pendingNavigationId) return;
+
+          const activeSection = sections.reduce((current, section) => {
+            return section.getBoundingClientRect().top <= 120 ? section : current;
+          }, sections[0]);
+          setActiveNavigation(activeSection.id);
+        };
+
+        const spyObserver = new IntersectionObserver(() => {
+          updateScrollSpy();
+        }, {
+          rootMargin: "-36% 0px -54% 0px",
+          threshold: [.08, .2, .45]
+        });
+
+        sections.forEach((section) => spyObserver.observe(section));
+
+        let scrollFrame = 0;
+        window.addEventListener("scroll", () => {
+          if (pendingNavigationId || scrollFrame) return;
+          scrollFrame = window.requestAnimationFrame(() => {
+            scrollFrame = 0;
+            updateScrollSpy();
+          });
+        }, { passive: true });
+      };
+
+      const setActiveNavigation = (targetId) => {
+        const navigationId = targetId.startsWith("layer-") ? "layers" : targetId;
+        $$(".nav-links a").forEach((link) => {
+          link.classList.toggle("active", link.hash === `#${navigationId}`);
+        });
+      };
+
+      const setupInternalNavigation = () => {
+        const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+        $$('a[href^="#"]').forEach((link) => {
+          link.addEventListener("click", (event) => {
+            const hash = link.getAttribute("href");
+            if (!hash || hash === "#") return;
+
+            const target = document.querySelector(hash);
+            if (!target) return;
+
+            event.preventDefault();
+            const targetId = hash.slice(1);
+            const currentToken = ++navigationToken;
+            pendingNavigationId = targetId;
+            target.scrollIntoView({
+              behavior: reduceMotion ? "auto" : "smooth",
+              block: "start"
+            });
+            history.pushState(null, "", hash);
+            setActiveNavigation(targetId);
+
+            let navigationFinished = false;
+            const finishNavigation = () => {
+              if (navigationFinished || currentToken !== navigationToken) return;
+              navigationFinished = true;
+              setActiveNavigation(targetId);
+              pendingNavigationId = "";
+            };
+
+            if ("onscrollend" in window) {
+              window.addEventListener("scrollend", finishNavigation, { once: true });
+            }
+            window.setTimeout(finishNavigation, reduceMotion ? 0 : 800);
+          });
+        });
+      };
+
+      setupQueryTool();
+      setupSnapshotRefresh();
+      setupInternalNavigation();
+      setupObservers();
+    })();
+  </script>
+</body>
+</html>

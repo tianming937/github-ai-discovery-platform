@@ -1,0 +1,9 @@
+.env
+.env.*
+*.tmp
+server.err.log
+server.out.log
+node_modules/
+output/
+screenshots/
+docs/superpowers/

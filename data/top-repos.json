@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-06-23T13:48:30.056Z",
+  "ai": {
+    "baseUrl": "https://api.deepseek.com",
+    "model": "deepseek-v4-flash",
+    "configured": false
+  },
+  "layers": [
+    {
+      "id": 1,
+      "fullName": "calesthio/OpenMontage",
+      "url": "https://github.com/calesthio/OpenMontage",
+      "description": "World's first open-source, agentic video production system. 12 pipelines, 52 tools, 500+ agent skills. Turn your AI coding assistant into a full video production studio.",
+      "source": "GitHub 每日总榜",
+      "snapshotDate": "2026-06-23"
+    },
+    {
+      "id": 2,
+      "fullName": "sums001/Windows-Copilot-API",
+      "url": "https://github.com/sums001/Windows-Copilot-API",
+      "description": "Reverse engineered Windows Copilot into an OpenAI-compatible API. Access GPT-4 and GPT-5 models through a simple REST interface without API keys or billing.",
+      "source": "近 7 天 · Python · >100 星",
+      "snapshotDate": "2026-06-23"
+    },
+    {
+      "id": 3,
+      "fullName": "DietrichGebert/ponytail",
+      "url": "https://github.com/DietrichGebert/ponytail",
+      "description": "Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.",
+      "source": "OSS Insight 增长榜",
+      "snapshotDate": "2026-06-23"
+    },
+    {
+      "id": 4,
+      "fullName": "sindresorhus/awesome",
+      "url": "https://github.com/sindresorhus/awesome",
+      "description": "😎 Awesome lists about all kinds of interesting topics",
+      "source": "Gitstar 仓库总榜",
+      "snapshotDate": "2026-06-23"
+    },
+    {
+      "id": 5,
+      "fullName": "Significant-Gravitas/AutoGPT",
+      "url": "https://github.com/Significant-Gravitas/AutoGPT",
+      "description": "面向所有人的开源自主智能体平台，提供构建和使用 AI Agent 的工具。",
+      "source": "人工智能主题页",
+      "snapshotDate": "2026-06-23"
+    }
+  ]
+}
